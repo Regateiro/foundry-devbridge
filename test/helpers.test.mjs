@@ -95,7 +95,7 @@ test("isLocalHost accepts loopback and private network hosts", () => {
 
 test("formatClients summarizes client state", () => {
   const text = formatClients([
-    { clientId: "abcdefgh123", userName: "Gamemaster", isGM: true, ready: true, sceneName: "Main", systemId: "dnd5e", systemVersion: "2.4.40" }
+    { clientId: "abcdefgh123", userName: "Gamemaster", isGM: true, ready: true, sceneName: "Main", systemId: "dnd5e", systemVersion: "2.4.41" }
   ]);
   assert.match(text, /abcdefgh Gamemaster \[GM,ready\]/);
   assert.equal(formatClients([]), "(none)");
@@ -105,15 +105,15 @@ test("formatTestEnvironment renders the failure report environment block", () =>
   const text = formatTestEnvironment({
     time: "2026-12-27T00:00:00.000Z",
     foundry: "10.303",
-    system: "dnd5e 2.4.40",
+    system: "dnd5e 2.4.41",
     world: "development (Development)",
     user: "Gamemaster",
-    modules: ["dev-bridge@0.1.0", "morby-active-effects@0.7.0"]
+    modules: ["dev-bridge@0.1.1", "morby-active-effects@0.7.1"]
   });
   assert.match(text, /^Test environment/m);
   assert.match(text, /Foundry: 10\.303/);
-  assert.match(text, /System: dnd5e 2\.4\.40/);
-  assert.match(text, /Active modules: dev-bridge@0\.1\.0, morby-active-effects@0\.7\.0/);
+  assert.match(text, /System: dnd5e 2\.4\.41/);
+  assert.match(text, /Active modules: dev-bridge@0\.1\.1, morby-active-effects@0\.7\.1/);
   assert.equal(formatTestEnvironment(null), "");
 });
 

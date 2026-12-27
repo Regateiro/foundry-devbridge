@@ -20,7 +20,7 @@ import { io } from "socket.io-client";
 const MODULE_ID = "dev-bridge";
 const SOCKET_EVENT = `module.${MODULE_ID}`;
 const DEFAULT_URL = process.env.FOUNDRY_URL ?? "http://localhost:30000";
-const DEFAULT_USER = process.env.FOUNDRY_USER ?? "Gamemaster";
+const DEFAULT_USER = process.env.FOUNDRY_GM_USER ?? process.env.FOUNDRY_USER ?? "Gamemaster";
 const DEFAULT_DATA_DIR = process.env.FOUNDRY_DATA_DIR
   ?? path.join(os.homedir(), ".local", "share", "FoundryVTT", "Data");
 const DEFAULT_WORLD = process.env.FOUNDRY_WORLD ?? "development";
@@ -122,9 +122,11 @@ export function resolveUserId(options = {}) {
  */
 export function resolvePassword(options = {}) {
   if ( options.password !== undefined ) return String(options.password);
+  if ( process.env.FOUNDRY_GM_PASSWORD !== undefined ) return process.env.FOUNDRY_GM_PASSWORD;
   if ( process.env.FOUNDRY_PASSWORD !== undefined ) return process.env.FOUNDRY_PASSWORD;
   throw new Error("A Foundry password is required for the CLI socket session. "
-    + "Set FOUNDRY_PASSWORD or pass --password (use single quotes if it contains shell characters).");
+    + "Set FOUNDRY_GM_PASSWORD or FOUNDRY_PASSWORD, or pass --password "
+    + "(use single quotes if it contains shell characters).");
 }
 
 /**
@@ -483,13 +485,14 @@ Options:
   --user-id <id>          Foundry user id (alternative to looking up --user in users.db).
   --world <id>            World directory used to find users.db (default: ${DEFAULT_WORLD}).
   --data-dir <path>       Foundry Data directory (default: ${DEFAULT_DATA_DIR}).
-  --password <pw>         Foundry password (or set FOUNDRY_PASSWORD).
+  --password <pw>         Foundry password (or set FOUNDRY_GM_PASSWORD / FOUNDRY_PASSWORD).
   --session <id>          Reuse an existing Foundry session id (the "session" cookie value)
                           instead of logging in with --user/--password.
   --help                  Show this help.
 
 Environment:
-  FOUNDRY_URL, FOUNDRY_USER, FOUNDRY_PASSWORD, FOUNDRY_DATA_DIR, FOUNDRY_WORLD
+  FOUNDRY_URL, FOUNDRY_GM_USER (or FOUNDRY_USER), FOUNDRY_GM_PASSWORD (or FOUNDRY_PASSWORD),
+  FOUNDRY_DATA_DIR, FOUNDRY_WORLD
 `);
 }
 

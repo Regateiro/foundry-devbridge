@@ -1,7 +1,7 @@
 MODULES_DIR ?= $(HOME)/.local/share/FoundryVTT/Data/modules
 INSTALL_PATH := $(MODULES_DIR)/dev-bridge
 
-.PHONY: install test
+.PHONY: install test check
 
 install:
 	rm -rf "$(INSTALL_PATH)"
@@ -11,3 +11,5 @@ install:
 
 test:
 	npm test
+
+check: test

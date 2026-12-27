@@ -34,7 +34,7 @@ globalThis.game = {
   ready: true,
   user: users.get("gm-id"),
   users,
-  system: { id: "dnd5e", version: "2.4.40" },
+  system: { id: "dnd5e", version: "2.4.41" },
   world: { title: "Development" },
   socket: {
     on(event, handler) {
@@ -68,7 +68,7 @@ test("ping returns client information", async () => {
   assert.equal(response.ok, true);
   assert.equal(response.result.userName, "Gamemaster");
   assert.equal(response.result.sceneName, "Test Scene");
-  assert.equal(response.result.systemVersion, "2.4.40");
+  assert.equal(response.result.systemVersion, "2.4.41");
   assert.ok(response.result.clientId);
 });
 

@@ -2,6 +2,8 @@
 
 A local-only Foundry VTT module plus Node CLI for executing commands and running the D&D 5e system's runtime test suite in an already-running client without driving the join page with `agent_browser` every time.
 
+Requires Foundry VTT 10.303+. Client discovery, evaluation and reloading work with any active system; the `test` command additionally requires the active system to provide the expected `tests/tests.mjs` entry point and suite layout.
+
 > **Local development only.** The module exposes arbitrary JavaScript execution in a browser client. It refuses to activate on non-loopback hosts and should never be enabled in a production world or shipped with the system.
 
 ## How it works
@@ -13,38 +15,42 @@ A local-only Foundry VTT module plus Node CLI for executing commands and running
 
 ### Important limitation
 
-The module does **not** create a browser client. At least one live Foundry client (normally a GM or TestRunner browser window/tab) must be open with the module enabled. The Foundry server has no server-side module runtime, and the test suite requires client state (`canvas`, `game`, `ui`, hooks).
+The module does **not** create a browser client. At least one live Foundry client (normally a GM/Assistant GM browser window or tab) must be open with the module enabled. The Foundry server has no server-side module runtime, and the test suite requires client state (`canvas`, `game`, `ui`, hooks). The system no longer auto-runs tests on `TestRunner` login; tests are only started by an explicit CLI request.
 
 The CLI itself handles login automatically using credentials, so it does not require an interactive browser login. If the Foundry server restarts, its in-memory sessions are invalidated and the browser client must log in again; the CLI can then reconnect to that client.
 
 ## Setup
 
-1. Install the module (or run the root `make install`, which deploys all personal modules):
+1. Install the module (or run the root `make install`, which builds the system and deploys all personal modules):
 
    ```bash
    cd personal_modules/DevBridge
-   npm install
+   npm ci
    make install
    ```
 
-   The module is copied to `~/.local/share/FoundryVTT/Data/modules/dev-bridge`.
+   The module is copied to `~/.local/share/FoundryVTT/Data/modules/dev-bridge`. The system's root `make test` and `npm test` invoke this CLI's `test` command against a connected client.
 
 2. Start Foundry, open the **development** world, and enable **Dev Bridge** once in **Manage Modules**. Reload the client.
 
 3. Tell the CLI how to authenticate. Prefer the environment variable so the password is not in shell history:
 
    ```bash
-   export FOUNDRY_PASSWORD='your-foundry-password'
+   export FOUNDRY_GM_PASSWORD='your-foundry-password'
    # Optional overrides:
    # export FOUNDRY_URL=http://localhost:30000
-   # export FOUNDRY_USER=Gamemaster
+   # export FOUNDRY_GM_USER=Gamemaster
    # export FOUNDRY_DATA_DIR=~/.local/share/FoundryVTT/Data
    # export FOUNDRY_WORLD=development
    ```
 
-   The CLI looks up the user id for `FOUNDRY_USER` in the world's `users.db`. Use `--user-id <id>` to skip the lookup, or `--password` instead of the environment variable.
+   `FOUNDRY_USER` and `FOUNDRY_PASSWORD` are also accepted for backwards compatibility.
+
+   The CLI looks up the user id for `FOUNDRY_GM_USER`/`FOUNDRY_USER` in the world's `users.db`. Use `--user-id <id>` to skip the lookup, or `--password` instead of the environment variable.
 
    Alternatively, reuse an existing logged-in browser session with `--session <cookie-value>` (for example the `session` cookie from the local Foundry browser profile). This skips the HTTP login entirely; `--user`/`--password` are then not required.
+
+   When running tests through the system's root `make test` target, set `FOUNDRY_GM_USER` and `FOUNDRY_GM_PASSWORD` (plus `FOUNDRY_PLAYER_USER` and `FOUNDRY_PLAYER_PASSWORD` for socket checks) in the ignored `PrivateRules.mak` file. That file exports those variables to the Make environment, and the CLI accepts `FOUNDRY_GM_USER`/`FOUNDRY_GM_PASSWORD` as aliases for `FOUNDRY_USER`/`FOUNDRY_PASSWORD`.
 
 ## Commands
 
@@ -80,11 +86,14 @@ node cli.mjs --session '<session-cookie-value>' clients
 # Reload a client after deploying JavaScript changes
 node cli.mjs reload
 
-# Machine-readable output
+# Machine-readable output and verbose test results
 node cli.mjs clients --json
 node cli.mjs eval --json 'game.combat?.round ?? null'
 node cli.mjs test --json
+node cli.mjs test --verbose
 ```
+
+From the system repository root, use `make test` (or `make test SUITES="actor ruler"`), `npm test`, or `npm test -- actor ruler`.
 
 If only one client is connected, or one GM client is available, `--client` can be omitted. With multiple eligible GM clients, target one with `--client <clientId|userName>`.
 
@@ -92,7 +101,7 @@ If only one client is connected, or one GM client is available, `--client` can b
 
 `actor`, `ruler`, `system-features`, and `personal-modules`. Omitting suite names runs `runAllTests()` from `tests/tests.mjs` (which also includes the infrastructure self-tests).
 
-The CLI exits with status `1` when any assertion fails, and prints the same failure blocks as the in-page report.
+The CLI exits with status `1` when any assertion fails. Failure output includes expected/actual values and the test environment (Foundry/system versions, world, user, and active modules); `--verbose` also prints the full result tree.
 
 ### Multi-client checks
 
@@ -120,5 +129,13 @@ The client includes `clientId` (per page load), `userId`, `userName`, `isGM`, `r
 | `module.json` | Foundry v10 module manifest (`socket: true`) |
 | `dev-bridge.mjs` | Client-side bridge: eval, test runner, reload, ping |
 | `cli.mjs` | Node CLI: login, socket transport, client selection, output |
-| `Makefile` | `make install` copies module files to the local Foundry modules directory |
-| `test/` | Node unit tests for CLI helpers and serialization |
+| `Makefile` | `make install` copies module files to the local Foundry modules directory; `make test`/`make check` run unit tests |
+| `test/` | Node unit tests for CLI helpers, serialization, and module handling |
+| `CHANGELOG.md` | Release history |
+| `AGENTS.md` | Agent/developer architecture and safety notes |
+
+The module is exposed as the `personal_modules/DevBridge` git submodule of the
+Sieg5e system. Root `npm run test:manual -- --mode suite|harness` delegates to
+this CLI; the root script's `--bridge-session <cookie>` option maps to this CLI's
+`--session <cookie>` option, while root `--session` remains the browser session
+name for `visual`/`sockets` modes.

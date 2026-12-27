@@ -1,0 +1,13 @@
+{
+  "name": "dev-bridge",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Local development bridge module and CLI for Foundry VTT",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "socket.io-client": "^4.5.1"
+  }
+}

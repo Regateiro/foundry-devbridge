@@ -1,0 +1,21 @@
+{
+  "id": "dev-bridge",
+  "title": "Dev Bridge",
+  "description": "Local-only development bridge that lets a CLI execute commands and run the system test suites in a connected Foundry client.",
+  "authors": [
+    {
+      "name": "regateiro",
+      "email": "diogo.regateiro@gmail.com",
+      "url": "https://github.com/Regateiro"
+    }
+  ],
+  "version": "0.1.0",
+  "compatibility": {
+    "minimum": "10.303",
+    "verified": "10.303"
+  },
+  "esmodules": [
+    "dev-bridge.mjs"
+  ],
+  "socket": true
+}
